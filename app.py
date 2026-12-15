@@ -41,7 +41,7 @@ AVATAR_STYLES = ["cyan", "blue", "emerald", "violet", "amber"]
 
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     """Application factory for HelpHub."""
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.secret_key = os.environ.get("FLASK_SECRET_KEY", "helphub-dev-secret-change-in-prod")
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
