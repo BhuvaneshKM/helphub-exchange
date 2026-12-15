@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}About – HelpHub{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-top:0.75rem;">
+  <div class="reveal visible">
+    <span class="section-kicker">Our Story</span>
+    <h1 class="hero-title" style="font-size:clamp(2rem,3.8vw,3.1rem);">
+      Rebuilding <span class="gradient-text">Neighbourhood Trust</span> Through Everyday Kindness
+    </h1>
+    <p class="hero-subtitle">
+      HelpHub is a hyper-local community exchange built to make asking for help effortless and volunteering deeply rewarding.
+    </p>
+    <div class="hero-cta-group">
+      <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-primary">Explore Volunteer Hub</a>
+      <a href="{{ url_for('contact') }}" class="btn btn-secondary">Get in Touch</a>
+    </div>
+  </div>
+
+  <!-- Custom Futuristic Community Illustration -->
+  <div class="hero-visual reveal visible">
+    <div class="hero-svg-frame floating-card">
+      <svg viewBox="0 0 420 300" style="width:100%;height:auto;display:block;" fill="none" role="img" aria-label="Neighbourhood unity illustration">
+        <defs>
+          <linearGradient id="aboutGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2563EB"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <rect x="20" y="20" width="380" height="260" rx="22" fill="rgba(15,23,42,0.75)" stroke="rgba(255,255,255,0.14)"/>
+        <circle cx="210" cy="145" r="88" stroke="rgba(6,182,212,0.3)" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <circle cx="210" cy="145" r="52" fill="rgba(37,99,235,0.18)" stroke="url(#aboutGrad)" stroke-width="2.5"/>
+        <!-- Houses / Neighbourhood Silhouettes -->
+        <path d="M90 190 L125 162 L160 190 V228 H90 Z" fill="rgba(255,255,255,0.08)" stroke="#38BDF8" stroke-width="1.8"/>
+        <path d="M260 190 L295 162 L330 190 V228 H260 Z" fill="rgba(255,255,255,0.08)" stroke="#34D399" stroke-width="1.8"/>
+        <path d="M160 195 C190 165, 230 165, 260 195" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+        <!-- Heart / Sparkle center -->
+        <path d="M210 162s-13-8.5-16.5-17.5c-2.5-7 2.5-13.5 9-13.5 3.6 0 6 2 7.5 4.4 1.5-2.4 3.9-4.4 7.5-4.4 6.5 0 11.5 6.5 9 13.5-3.5 9-16.5 17.5-16.5 17.5z" fill="#38BDF8"/>
+        <circle cx="125" cy="95" r="18" fill="rgba(245,158,11,0.2)" stroke="#FBBF24" stroke-width="1.6"/>
+        <circle cx="295" cy="95" r="18" fill="rgba(16,185,129,0.2)" stroke="#34D399" stroke-width="1.6"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Purpose, Vision, Mission -->
+<section class="grid-3 reveal visible" style="margin-bottom:2.5rem;">
+  <article class="glass-card interactive">
+    <span class="stat-icon blue" style="margin-bottom:1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    </span>
+    <h2>Our Purpose</h2>
+    <p style="margin-bottom:0;">
+      Everyday tasks like picking up groceries, fetching urgent medicines, or carrying heavy items can be overwhelming for elderly residents or neighbours in crisis. HelpHub bridges that gap in minutes.
+    </p>
+  </article>
+
+  <article class="glass-card interactive">
+    <span class="stat-icon cyan" style="margin-bottom:1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </span>
+    <h2>Our Vision</h2>
+    <p style="margin-bottom:0;">
+      A future where every street and apartment block operates as a caring micro-community—where technology strengthens real-world human connection instead of replacing it.
+    </p>
+  </article>
+
+  <article class="glass-card interactive">
+    <span class="stat-icon emerald" style="margin-bottom:1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </span>
+    <h2>Our Mission</h2>
+    <p style="margin-bottom:0;">
+      Empower neighbours with a fast, transparent, and trustworthy platform to post help requests, coordinate local volunteers, and celebrate completed acts of service.
+    </p>
+  </article>
+</section>
+
+<!-- Community Impact Strip -->
+<section class="glass-card reveal visible">
+  <div class="grid-3" style="text-align:center;">
+    <div>
+      <div class="stat-value gradient-text" data-count="{{ impact.total_users }}">0</div>
+      <div class="stat-label">Registered Neighbours</div>
+    </div>
+    <div>
+      <div class="stat-value gradient-text" data-count="{{ impact.total_volunteers }}">0</div>
+      <div class="stat-label">Verified Volunteers</div>
+    </div>
+    <div>
+      <div class="stat-value gradient-text" data-count="{{ impact.completed_helps }}">0</div>
+      <div class="stat-label">Completed Helps</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

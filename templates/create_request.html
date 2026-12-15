@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create Help Request – HelpHub{% endblock %}
+
+{% block content %}
+<div class="glass-card form-card reveal visible">
+  <div style="margin-bottom:1.5rem;">
+    <span class="section-kicker">Request Assistance</span>
+    <h1>Create Help Request</h1>
+    <p style="margin-bottom:0;">Describe what you need and nearby volunteers will be notified right away.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('create_request') }}" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="title" class="form-label">Request Title</label>
+      <input id="title" name="title" type="text" class="form-control" maxlength="160"
+             placeholder="e.g. Pick up blood pressure medicine from CityCare"
+             value="{{ form_data.get('title', '') }}" required>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">Category</span>
+      {% set selected_cat = form_data.get('category', 'Grocery') %}
+      <div class="category-grid-select">
+        {% set cat_icons = {'Grocery': '🛒', 'Medicine': '💊', 'Elderly Help': '🤝', 'Carry Items': '📦', 'Emergency': '🚨'} %}
+        {% for cat in categories %}
+          <label class="cat-option">
+            <input type="radio" name="category" value="{{ cat }}" {% if selected_cat == cat %}checked{% endif %} required>
+            <span class="cat-option-tile">
+              <span style="font-size:1.35rem;">{{ cat_icons.get(cat, '✨') }}</span>
+              <span>{{ cat }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="location" class="form-label">Location / Neighbourhood</label>
+      <input id="location" name="location" type="text" class="form-control" maxlength="160"
+             placeholder="e.g. Maple Street, Block B"
+             value="{{ form_data.get('location', '') }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="description" class="form-label">Description &amp; Helpful Details</label>
+      <textarea id="description" name="description" class="form-control"
+                placeholder="Include timing preferences, store details, or any special instructions..."
+                required>{{ form_data.get('description', '') }}</textarea>
+    </div>
+
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:flex-end;">
+      <a href="{{ url_for('my_requests') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Publish Request</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

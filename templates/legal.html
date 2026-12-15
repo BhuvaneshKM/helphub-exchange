@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Privacy Policy' if doc_type == 'privacy' else 'Terms of Service' }} – HelpHub{% endblock %}
+
+{% block content %}
+<div class="glass-card form-card reveal visible">
+  <span class="section-kicker">Community Guidelines</span>
+  {% if doc_type == 'privacy' %}
+    <h1>Privacy Policy</h1>
+    <p>HelpHub respects your privacy and keeps neighbourhood coordination secure.</p>
+    <h3>Information We Store</h3>
+    <p>We store your account name, email, optional neighbourhood location, and the help requests you create or accept inside our PostgreSQL database. Passwords are always salted and hashed securely.</p>
+    <h3>How Information Is Shared</h3>
+    <p>Only relevant request details (title, category, neighbourhood location, and requester display name) are visible to community members so volunteers can respond.</p>
+  {% else %}
+    <h1>Terms of Service</h1>
+    <p>Welcome to HelpHub – Neighbourhood Help Exchange. By using this platform, you agree to treat every neighbour with respect, honesty, and care.</p>
+    <h3>Community Conduct</h3>
+    <p>Requests must represent genuine everyday assistance. Volunteers agree to honour accepted requests promptly or notify the requester if plans change.</p>
+    <h3>Emergency Disclaimer</h3>
+    <p>For life-threatening or medical emergencies, always contact official local emergency services immediately.</p>
+  {% endif %}
+  <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">Back to Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% macro status_badge(status) -%}
+  {%- if status == 'Pending' -%}
+    <span class="status-badge status-pending" aria-label="Pending">🟡 Pending</span>
+  {%- elif status == 'Accepted' -%}
+    <span class="status-badge status-accepted" aria-label="Accepted">🔵 Accepted</span>
+  {%- elif status == 'Completed' -%}
+    <span class="status-badge status-completed" aria-label="Completed">🟢 Completed</span>
+  {%- else -%}
+    <span class="status-badge status-cancelled" aria-label="Cancelled">🔴 Cancelled</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro category_badge(category) -%}
+  <span class="category-badge {% if category == 'Emergency' %}cat-emergency{% endif %}">
+    {%- if category == 'Grocery' -%}🛒
+    {%- elif category == 'Medicine' -%}💊
+    {%- elif category == 'Elderly Help' -%}🤝
+    {%- elif category == 'Carry Items' -%}📦
+    {%- elif category == 'Emergency' -%}🚨
+    {%- endif %}
+    {{ category }}
+  </span>
+{%- endmacro %}
+
+{% macro lifecycle_bar(status) -%}
+  <div class="lifecycle-bar" title="Status: {{ status }}">
+    {% if status == 'Cancelled' %}
+      <span class="lifecycle-step done-cancelled"></span>
+      <span class="lifecycle-step done-cancelled"></span>
+      <span class="lifecycle-step done-cancelled"></span>
+    {% elif status == 'Completed' %}
+      <span class="lifecycle-step done-pending"></span>
+      <span class="lifecycle-step done-accepted"></span>
+      <span class="lifecycle-step done-completed"></span>
+    {% elif status == 'Accepted' %}
+      <span class="lifecycle-step done-pending"></span>
+      <span class="lifecycle-step done-accepted"></span>
+      <span class="lifecycle-step"></span>
+    {% else %}
+      <span class="lifecycle-step done-pending"></span>
+      <span class="lifecycle-step"></span>
+      <span class="lifecycle-step"></span>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro empty_state(title, message, cta_url='', cta_label='') -%}
+  <div class="glass-card empty-state reveal visible">
+    <svg width="92" height="92" viewBox="0 0 92 92" fill="none" aria-hidden="true">
+      <circle cx="46" cy="46" r="42" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.35)" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <rect x="27" y="29" width="38" height="34" rx="8" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+      <path d="M35 42H57M35 50H49" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="62" cy="60" r="10" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+      <path d="M58 60L61 63L66 57" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h3>{{ title }}</h3>
+    <p>{{ message }}</p>
+    {% if cta_url and cta_label %}
+      <a href="{{ cta_url }}" class="btn btn-primary">{{ cta_label }}</a>
+    {% endif %}
+  </div>
+{%- endmacro %}

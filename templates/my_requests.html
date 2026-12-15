@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, category_badge, lifecycle_bar, empty_state %}
+
+{% block title %}My Requests – HelpHub{% endblock %}
+
+{% block content %}
+<div class="section-header reveal visible">
+  <div>
+    <span class="section-kicker">Request Tracker</span>
+    <h1>My Help Requests</h1>
+    <p style="margin-bottom:0;">View, edit, track live status, or manage your submitted requests.</p>
+  </div>
+  <a href="{{ url_for('create_request') }}" class="btn btn-primary">+ New Help Request</a>
+</div>
+
+<!-- Search & Filters -->
+<form method="get" action="{{ url_for('my_requests') }}" class="glass-card filter-bar reveal visible" style="padding:1rem;">
+  <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search your requests..." data-live-search>
+
+  <select name="category" class="form-select">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="status" class="form-select">
+    <option value="">All Statuses</option>
+    {% for st in statuses %}
+      <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+
+  <a href="{{ url_for('my_requests') }}" class="btn btn-secondary">Reset</a>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+{% if requests_list %}
+  <div class="requests-grid reveal visible">
+    {% for req in requests_list %}
+      <article class="glass-card interactive request-card" data-request-card data-search-text="{{ req.title }} {{ req.description }} {{ req.location }} {{ req.category }} {{ req.status }}">
+        <div>
+          <div class="request-card-meta" style="margin-bottom:0.75rem;">
+            {{ category_badge(req.category) }}
+            {{ status_badge(req.status) }}
+          </div>
+          <h3 class="request-title">{{ req.title }}</h3>
+          <p class="request-desc">{{ req.description }}</p>
+          {{ lifecycle_bar(req.status) }}
+        </div>
+
+        <div>
+          <div class="request-info-row" style="margin-bottom:0.85rem;">
+            <span class="info-chip">📍 {{ req.location }}</span>
+            {% if req.volunteer_name %}
+              <span class="info-chip" style="color:#38BDF8;">🤝 Volunteer: {{ req.volunteer_name }}</span>
+            {% else %}
+              <span class="info-chip">⏳ Waiting for volunteer</span>
+            {% endif %}
+          </div>
+
+          <div class="request-actions">
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a href="{{ url_for('edit_request', req_id=req.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+
+              {% if req.status == 'Accepted' %}
+                <form method="post" action="{{ url_for('complete_request', req_id=req.id) }}" data-loading style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ url_for('my_requests') }}">
+                  <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+                </form>
+              {% endif %}
+
+              {% if req.status in ('Pending', 'Accepted') %}
+                <form method="post" action="{{ url_for('cancel_request', req_id=req.id) }}"
+                      data-confirm="Mark '{{ req.title }}' as Cancelled?"
+                      data-confirm-title="Cancel Help Request"
+                      style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
+              {% endif %}
+            </div>
+
+            <form method="post" action="{{ url_for('delete_request', req_id=req.id) }}"
+                  data-confirm="Permanently delete '{{ req.title }}'? This action cannot be undone."
+                  data-confirm-title="Delete Request"
+                  style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty_state("No help requests found", "You haven't posted any matching requests yet. Need help with groceries, medicines, or errands?", url_for('create_request'), "Create Help Request") }}
+{% endif %}
+{% endblock %}

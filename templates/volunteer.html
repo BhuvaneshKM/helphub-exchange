@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, category_badge, lifecycle_bar, empty_state %}
+
+{% block title %}Volunteer Dashboard – HelpHub{% endblock %}
+
+{% block content %}
+<div class="section-header reveal visible">
+  <div>
+    <span class="section-kicker">Volunteer Hub</span>
+    <h1>Volunteer Dashboard</h1>
+    <p style="margin-bottom:0;">Browse nearby community requests, accept tasks that fit your schedule, and mark them completed.</p>
+  </div>
+  <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+    <a href="{{ url_for('volunteer_dashboard', view='all') }}"
+       class="pill-btn {% if filters.view != 'mine' %}active{% endif %}">All Requests</a>
+    <a href="{{ url_for('volunteer_dashboard', view='mine') }}"
+       class="pill-btn {% if filters.view == 'mine' %}active{% endif %}">My Accepted Tasks</a>
+  </div>
+</div>
+
+<!-- Volunteer Status & Profile Card -->
+<section class="glass-card reveal visible" style="margin-bottom:1.5rem;">
+  <form method="post" action="{{ url_for('volunteer_register') }}" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <div>
+        <h3 style="margin-bottom:0.2rem;">
+          {% if current_volunteer %}
+            Your Volunteer Profile
+            <span class="status-badge status-completed" style="margin-left:0.5rem;">{{ current_volunteer.completed_count }} Completed</span>
+          {% else %}
+            Join the Volunteer Network
+          {% endif %}
+        </h3>
+        <p style="margin-bottom:0;font-size:0.88rem;">Set your availability and neighbourhood area to coordinate faster.</p>
+      </div>
+      <button type="submit" class="btn btn-accent btn-sm">
+        {% if current_volunteer %}Update Availability{% else %}Activate Volunteer Badge{% endif %}
+      </button>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label for="availability" class="form-label">Availability</label>
+        <select id="availability" name="availability" class="form-select">
+          {% set avail = current_volunteer.availability if current_volunteer else 'Available' %}
+          <option value="Available" {% if avail == 'Available' %}selected{% endif %}>Available Now</option>
+          <option value="Weekends Only" {% if avail == 'Weekends Only' %}selected{% endif %}>Weekends Only</option>
+          <option value="Evenings" {% if avail == 'Evenings' %}selected{% endif %}>Evenings</option>
+          <option value="Away" {% if avail == 'Away' %}selected{% endif %}>Temporarily Away</option>
+        </select>
+      </div>
+      <div>
+        <label for="service_area" class="form-label">Service Area</label>
+        <input id="service_area" name="service_area" type="text" class="form-control"
+               placeholder="e.g. Maple Street & Downtown"
+               value="{{ current_volunteer.service_area if current_volunteer else current_user.location }}">
+      </div>
+      <div>
+        <label for="skills" class="form-label">How You Can Help</label>
+        <input id="skills" name="skills" type="text" class="form-control"
+               placeholder="e.g. Groceries, Pharmacy, Driving"
+               value="{{ current_volunteer.skills if current_volunteer else '' }}">
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Category Quick Pills -->
+<div class="category-pills reveal visible" id="browse-requests">
+  <a href="{{ url_for('volunteer_dashboard', view=filters.view) }}" class="pill-btn {% if not filters.category %}active{% endif %}">All Categories</a>
+  {% for cat in categories %}
+    <a href="{{ url_for('volunteer_dashboard', category=cat, location=filters.location, status=filters.status, q=filters.q, view=filters.view) }}"
+       class="pill-btn {% if filters.category == cat %}active{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<!-- Filter & Search Bar -->
+<form method="get" action="{{ url_for('volunteer_dashboard') }}" class="glass-card filter-bar reveal visible" style="padding:1rem;">
+  <input type="hidden" name="view" value="{{ filters.view }}">
+  <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search requests by keyword..." data-live-search>
+
+  <select name="category" class="form-select">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="location" class="form-select">
+    <option value="">All Locations</option>
+    {% for loc in locations %}
+      <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="status" class="form-select">
+    <option value="">All Active Statuses</option>
+    <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
+    <option value="Accepted" {% if filters.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+    <option value="Completed" {% if filters.status == 'Completed' %}selected{% endif %}>Completed</option>
+  </select>
+
+  <div style="display:flex;gap:0.5rem;">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-secondary">Clear</a>
+  </div>
+</form>
+
+<!-- Requests Grid -->
+{% if requests_list %}
+  <div class="requests-grid reveal visible">
+    {% for req in requests_list %}
+      <article class="glass-card interactive request-card" data-request-card data-search-text="{{ req.title }} {{ req.description }} {{ req.location }} {{ req.category }} {{ req.requester_name }}">
+        <div>
+          <div class="request-card-meta" style="margin-bottom:0.75rem;">
+            {{ category_badge(req.category) }}
+            {{ status_badge(req.status) }}
+          </div>
+          <h3 class="request-title">{{ req.title }}</h3>
+          <p class="request-desc">{{ req.description }}</p>
+          {{ lifecycle_bar(req.status) }}
+        </div>
+
+        <div>
+          <div class="request-info-row" style="margin-bottom:0.85rem;">
+            <span class="info-chip">📍 {{ req.location }}</span>
+            {% if req.volunteer_name %}
+              <span class="info-chip" style="color:#38BDF8;">🤝 Assigned: {{ req.volunteer_name }}</span>
+            {% endif %}
+          </div>
+
+          <div class="request-actions">
+            <div style="display:flex;align-items:center;gap:0.55rem;">
+              <span class="avatar avatar-{{ req.requester_avatar }}" style="width:32px;height:32px;font-size:0.78rem;">
+                {{ req.requester_name | initials }}
+              </span>
+              <span style="font-size:0.84rem;color:var(--text-secondary);font-weight:500;">
+                {{ req.requester_name }}
+              </span>
+            </div>
+
+            {% if req.status == 'Pending' and req.user_id != current_user.id %}
+              <form method="post" action="{{ url_for('accept_request', req_id=req.id) }}" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary btn-sm">Accept Request</button>
+              </form>
+            {% elif req.status == 'Pending' and req.user_id == current_user.id %}
+              <span style="font-size:0.8rem;color:var(--text-muted);">Your request</span>
+            {% elif req.status == 'Accepted' and req.volunteer_user_id == current_user.id %}
+              <form method="post" action="{{ url_for('complete_request', req_id=req.id) }}" data-loading>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+              </form>
+            {% elif req.status == 'Completed' %}
+              <span style="font-size:0.82rem;color:#34D399;font-weight:600;">✓ Completed</span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty_state("No matching requests found", "Try clearing your category or location filters, or check back shortly for new neighbourhood requests.", url_for('volunteer_dashboard'), "Show All Requests") }}
+{% endif %}
+{% endblock %}

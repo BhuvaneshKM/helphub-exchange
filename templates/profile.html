@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Profile – HelpHub{% endblock %}
+
+{% block content %}
+<div class="section-header reveal visible">
+  <div>
+    <span class="section-kicker">Account Settings</span>
+    <h1>Your Profile</h1>
+    <p style="margin-bottom:0;">Manage your personal information, avatar theme, and account security.</p>
+  </div>
+</div>
+
+<div class="grid-2 reveal visible" style="grid-template-columns: 0.85fr 1.35fr;align-items:start;">
+  <!-- Profile Avatar Summary Card -->
+  <aside class="glass-card" style="text-align:center;">
+    <div style="display:flex;justify-content:center;margin-bottom:1rem;">
+      <div class="avatar avatar-lg avatar-{{ current_user.avatar_style }}">
+        {{ current_user.name | initials }}
+      </div>
+    </div>
+    <h2 style="margin-bottom:0.25rem;">{{ current_user.name }}</h2>
+    <p style="font-size:0.9rem;color:var(--accent);margin-bottom:0.4rem;">{{ current_user.email }}</p>
+    {% if current_user.aadhaar_number %}
+      <p style="font-size:0.82rem;color:#34D399;margin-bottom:0.5rem;">
+        🪪 Aadhaar: {{ current_user.aadhaar_number | mask_aadhaar }}
+        {% if current_user.aadhaar_verified %}
+          <span class="status-badge status-completed" style="margin-left:0.35rem;padding:0.15rem 0.55rem;">✓ Verified</span>
+        {% else %}
+          <span class="status-badge status-pending" style="margin-left:0.35rem;padding:0.15rem 0.55rem;">Unverified</span>
+        {% endif %}
+      </p>
+    {% endif %}
+    {% if current_user.location %}
+      <p style="font-size:0.86rem;margin-bottom:0.8rem;">📍 {{ current_user.location }}</p>
+    {% endif %}
+    {% if current_user.bio %}
+      <p style="font-size:0.88rem;padding:0.75rem;border-radius:12px;background:rgba(2,6,23,0.45);border:1px solid var(--glass-border);">
+        {{ current_user.bio }}
+      </p>
+    {% endif %}
+
+    <div class="grid-2" style="margin-top:1.2rem;gap:0.75rem;">
+      <div style="padding:0.85rem;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);">
+        <strong style="display:block;font-size:1.45rem;" data-count="{{ user_stats.requests_created }}">0</strong>
+        <span style="font-size:0.78rem;color:var(--text-muted);">Requests Posted</span>
+      </div>
+      <div style="padding:0.85rem;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);">
+        <strong style="display:block;font-size:1.45rem;color:#34D399;" data-count="{{ current_volunteer.completed_count if current_volunteer else 0 }}">0</strong>
+        <span style="font-size:0.78rem;color:var(--text-muted);">Helps Delivered</span>
+      </div>
+    </div>
+
+    {% if current_user.aadhaar_number and not current_user.aadhaar_verified %}
+      <div style="margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,0.12);text-align:left;">
+        <strong style="display:block;font-size:0.9rem;margin-bottom:0.35rem;">Verify Aadhaar with OTP</strong>
+        {% if profile_otp_code %}
+          <div class="otp-demo-box">
+            Demo OTP: <strong style="color:#FFFFFF;letter-spacing:0.12em;">{{ profile_otp_code }}</strong>
+          </div>
+          <form method="post" action="{{ url_for('profile_otp_verify') }}" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display:flex;gap:0.5rem;">
+              <input name="otp_code" type="text" inputmode="numeric" maxlength="6" pattern="\d{6}"
+                     class="form-control" placeholder="6-digit OTP" required>
+              <button type="submit" class="btn btn-success btn-sm">Verify</button>
+            </div>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('profile_otp_send') }}" data-loading>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-accent btn-sm" style="width:100%;">Send Verification OTP</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </aside>
+
+  <!-- Edit Profile Form -->
+  <section class="glass-card">
+    <form method="post" action="{{ url_for('profile') }}" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <h3 style="margin-bottom:1rem;">Personal Information</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="name" class="form-label">Full Name</label>
+          <input id="name" name="name" type="text" class="form-control" value="{{ current_user.name }}" required>
+        </div>
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input id="email" name="email" type="email" class="form-control" value="{{ current_user.email }}" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="aadhaar_number" class="form-label">Aadhaar Number (12 Digits)</label>
+          <input id="aadhaar_number" name="aadhaar_number" type="text" inputmode="numeric" maxlength="14" class="form-control"
+                 value="{{ current_user.aadhaar_number or '' }}" placeholder="e.g. 1234 5678 9012">
+        </div>
+        <div class="form-group">
+          <label for="location" class="form-label">Neighbourhood / Location</label>
+          <input id="location" name="location" type="text" class="form-control" value="{{ current_user.location }}" placeholder="e.g. Maple Street, Sector 4">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="bio" class="form-label">Short Bio</label>
+        <textarea id="bio" name="bio" class="form-control" style="min-height:85px;" maxlength="280" placeholder="Tell neighbours how you like to help...">{{ current_user.bio }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Avatar Gradient Theme</span>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          {% for style in avatar_styles %}
+            <label style="cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;">
+              <input type="radio" name="avatar_style" value="{{ style }}" {% if current_user.avatar_style == style %}checked{% endif %}>
+              <span class="avatar avatar-{{ style }}" style="width:32px;height:32px;font-size:0.75rem;">{{ current_user.name | initials }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12);margin:1.5rem 0;">
+
+      <h3 style="margin-bottom:0.35rem;">Update Password</h3>
+      <p style="font-size:0.86rem;margin-bottom:1rem;">Leave blank if you do not want to change your password.</p>
+
+      <div class="form-group">
+        <label for="current_password" class="form-label">Current Password</label>
+        <input id="current_password" name="current_password" type="password" class="form-control" placeholder="Required only when changing password">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="new_password" class="form-label">New Password</label>
+          <input id="new_password" name="new_password" type="password" class="form-control" minlength="6" placeholder="Min 6 characters">
+        </div>
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">Confirm New Password</label>
+          <input id="confirm_password" name="confirm_password" type="password" class="form-control" minlength="6" placeholder="Repeat new password">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:0.5rem;">
+        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

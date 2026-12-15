@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Create Account – HelpHub{% endblock %}
+
+{% block content %}
+<div class="glass-card auth-card reveal visible">
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <span class="section-kicker">Join the Community</span>
+    <h2>Create Your Account</h2>
+    <p style="font-size:0.92rem;margin-bottom:0;">Request everyday assistance or volunteer for neighbours nearby.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('register') }}" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="name" class="form-label">Full Name</label>
+      <input id="name" name="name" type="text" class="form-control" placeholder="e.g. Aarav Mehta" value="{{ form_data.get('name', '') }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="email" class="form-label">Email Address</label>
+      <input id="email" name="email" type="email" class="form-control" placeholder="you@example.com" value="{{ form_data.get('email', '') }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="aadhaar_number" class="form-label">Aadhaar Number (12 Digits, Optional)</label>
+      <input id="aadhaar_number" name="aadhaar_number" type="text" inputmode="numeric" maxlength="14" class="form-control" placeholder="e.g. 1234 5678 9012" value="{{ form_data.get('aadhaar_number', '') }}">
+      <small style="display:block;margin-top:0.3rem;color:var(--text-muted);font-size:0.78rem;">Link your 12-digit Aadhaar number to also sign in with Aadhaar.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="location" class="form-label">Neighbourhood / Area</label>
+      <input id="location" name="location" type="text" class="form-control" placeholder="e.g. Maple Street, Sector 4" value="{{ form_data.get('location', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label for="password" class="form-label">Password (min 6 characters)</label>
+      <div class="password-wrap">
+        <input id="password" name="password" type="password" class="form-control" placeholder="Create a strong password" minlength="6" required>
+        <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show or hide password">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password" class="form-label">Confirm Password</label>
+      <input id="confirm_password" name="confirm_password" type="password" class="form-control" placeholder="Repeat your password" minlength="6" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Create Free Account</button>
+  </form>
+
+  <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;font-size:0.9rem;">
+    Already have an account? <a href="{{ url_for('login') }}" style="color:var(--accent);font-weight:600;">Sign in</a>
+  </p>
+</div>
+{% endblock %}

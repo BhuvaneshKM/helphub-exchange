@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, category_badge, empty_state %}
+
+{% block title %}HelpHub – Helping Hands. Stronger Communities.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="reveal">
+    <span class="section-kicker">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>
+      </svg>
+      24/7 Local Neighbourhood Network
+    </span>
+
+    <h1 class="hero-title">
+      <span class="gradient-text">Helping Hands.</span><br>
+      Stronger Communities.
+    </h1>
+
+    <p class="hero-subtitle">
+      Connect with volunteers nearby and make everyday life easier through acts of kindness.
+    </p>
+
+    <div class="hero-cta-group">
+      {% if current_user %}
+        <a href="{{ url_for('create_request') }}" class="btn btn-primary btn-lg">Get Started</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+      {% endif %}
+      <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-accent btn-lg">Volunteer Now</a>
+      <a href="{{ url_for('volunteer_dashboard') }}#browse-requests" class="btn btn-secondary btn-lg">Browse Requests</a>
+    </div>
+
+    <div class="hero-trust-row">
+      <span class="hero-trust-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Verified Neighbours
+      </span>
+      <span class="hero-trust-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Hyper-local Support
+      </span>
+      <span class="hero-trust-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Instant Matching
+      </span>
+    </div>
+  </div>
+
+  <!-- Animated Community SVG Illustration -->
+  <div class="hero-visual reveal">
+    <div class="hero-svg-frame floating-card">
+      <svg viewBox="0 0 460 360" style="width:100%;height:auto;display:block;" fill="none" role="img" aria-label="Animated community connection illustration">
+        <defs>
+          <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2563EB"/>
+            <stop offset="100%" stop-color="#06B6D4"/>
+          </linearGradient>
+          <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#10B981"/>
+            <stop offset="100%" stop-color="#06B6D4"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Orbit rings -->
+        <circle cx="230" cy="180" r="138" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-dasharray="7 7"/>
+        <circle cx="230" cy="180" r="92" stroke="rgba(6,182,212,0.28)" stroke-width="1.5"/>
+
+        <!-- Connection beams -->
+        <path d="M230 180 L110 95" stroke="url(#hubGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+        <path d="M230 180 L355 95" stroke="url(#emeraldGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+        <path d="M230 180 L105 268" stroke="url(#emeraldGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+        <path d="M230 180 L355 268" stroke="url(#hubGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+
+        <!-- Central Community Core -->
+        <circle cx="230" cy="180" r="46" fill="rgba(15,23,42,0.9)" stroke="url(#hubGrad)" stroke-width="3">
+          <animate attributeName="r" values="45;48;45" dur="4s" repeatCount="indefinite"/>
+        </circle>
+        <path d="M230 201s-16-10-20-21c-3-9 3-17 11-17 4.5 0 7.4 2.4 9 5.2 1.6-2.8 4.5-5.2 9-5.2 8 0 14 8 11 17-4 11-20 21-20 21z" fill="url(#hubGrad)"/>
+
+        <!-- Floating Node 1: Grocery -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,-6;0,0" dur="5s" repeatCount="indefinite"/>
+          <rect x="40" y="54" width="136" height="58" rx="14" fill="rgba(15,23,42,0.92)" stroke="rgba(255,255,255,0.2)"/>
+          <circle cx="68" cy="83" r="14" fill="rgba(37,99,235,0.28)"/>
+          <path d="M62 79h12l-1.5 7h-9z" stroke="#60A5FA" stroke-width="1.8"/>
+          <rect x="90" y="72" width="68" height="8" rx="4" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="90" y="86" width="48" height="6" rx="3" fill="#06B6D4" opacity="0.85"/>
+        </g>
+
+        <!-- Floating Node 2: Medicine -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,6;0,0" dur="5.6s" repeatCount="indefinite"/>
+          <rect x="284" y="54" width="140" height="58" rx="14" fill="rgba(15,23,42,0.92)" stroke="rgba(255,255,255,0.2)"/>
+          <circle cx="312" cy="83" r="14" fill="rgba(16,185,129,0.24)"/>
+          <path d="M312 76v14M305 83h14" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="334" y="72" width="72" height="8" rx="4" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="334" y="86" width="52" height="6" rx="3" fill="#10B981" opacity="0.9"/>
+        </g>
+
+        <!-- Floating Node 3: Elderly Help -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,5;0,0" dur="4.8s" repeatCount="indefinite"/>
+          <rect x="36" y="242" width="142" height="58" rx="14" fill="rgba(15,23,42,0.92)" stroke="rgba(255,255,255,0.2)"/>
+          <circle cx="64" cy="271" r="14" fill="rgba(245,158,11,0.24)"/>
+          <circle cx="64" cy="267" r="4" stroke="#FBBF24" stroke-width="1.8"/>
+          <path d="M56 279c1.5-4 14.5-4 16 0" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="86" y="260" width="74" height="8" rx="4" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="86" y="274" width="54" height="6" rx="3" fill="#F59E0B" opacity="0.9"/>
+        </g>
+
+        <!-- Floating Node 4: Completed -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,-6;0,0" dur="6s" repeatCount="indefinite"/>
+          <rect x="284" y="242" width="142" height="58" rx="14" fill="rgba(15,23,42,0.92)" stroke="rgba(16,185,129,0.45)"/>
+          <circle cx="312" cy="271" r="14" fill="rgba(16,185,129,0.26)"/>
+          <path d="M306 271l4 4 8-8" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="334" y="260" width="72" height="8" rx="4" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="334" y="274" width="56" height="6" rx="3" fill="#34D399" opacity="0.9"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Animated Community Statistics -->
+<section class="stats-grid reveal">
+  <div class="glass-card interactive stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Help Requests</span>
+      <span class="stat-icon blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" data-count="{{ stats.total_requests }}">0</div>
+    <div class="progress-track"><div class="progress-fill" data-width="100%"></div></div>
+  </div>
+
+  <div class="glass-card interactive stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Pending Requests</span>
+      <span class="stat-icon amber">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" data-count="{{ stats.pending_requests }}">0</div>
+    <div class="progress-track"><div class="progress-fill" data-width="65%"></div></div>
+  </div>
+
+  <div class="glass-card interactive stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Active Volunteers</span>
+      <span class="stat-icon cyan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" data-count="{{ stats.volunteer_count }}">0</div>
+    <div class="progress-track"><div class="progress-fill" data-width="82%"></div></div>
+  </div>
+
+  <div class="glass-card interactive stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Completed Acts</span>
+      <span class="stat-icon emerald">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="stat-value" data-count="{{ stats.completed_requests }}">0</div>
+    <div class="progress-track"><div class="progress-fill" data-width="92%"></div></div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section style="margin-bottom:3rem;" class="reveal">
+  <div class="section-header">
+    <div>
+      <span class="section-kicker">Simple Workflow</span>
+      <h2>Kindness in Three Steps</h2>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="glass-card interactive">
+      <div class="stat-icon blue" style="margin-bottom:1rem;">1</div>
+      <h3>Post a Request</h3>
+      <p style="margin-bottom:0;">Share what you need—groceries, pharmacy pickup, heavy lifting, or urgent assistance—with your neighbourhood location.</p>
+    </div>
+    <div class="glass-card interactive">
+      <div class="stat-icon cyan" style="margin-bottom:1rem;">2</div>
+      <h3>Volunteer Accepts</h3>
+      <p style="margin-bottom:0;">Nearby volunteers filter by category and location, accept your request with one click, and coordinate swiftly.</p>
+    </div>
+    <div class="glass-card interactive">
+      <div class="stat-icon emerald" style="margin-bottom:1rem;">3</div>
+      <h3>Help Completed</h3>
+      <p style="margin-bottom:0;">Track live status from Pending to Accepted to Completed while building lasting neighbourhood trust.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Community Requests -->
+<section class="reveal">
+  <div class="section-header">
+    <div>
+      <span class="section-kicker">Live Community Pulse</span>
+      <h2>Recent Help Requests</h2>
+    </div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-secondary">Browse All Requests &rarr;</a>
+  </div>
+
+  {% if recent_requests %}
+    <div class="requests-grid">
+      {% for req in recent_requests %}
+        <article class="glass-card interactive request-card">
+          <div>
+            <div class="request-card-meta" style="margin-bottom:0.8rem;">
+              {{ category_badge(req.category) }}
+              {{ status_badge(req.status) }}
+            </div>
+            <h3 class="request-title">{{ req.title }}</h3>
+            <p class="request-desc">{{ req.description }}</p>
+          </div>
+
+          <div>
+            <div class="request-info-row" style="margin-bottom:0.85rem;">
+              <span class="info-chip">📍 {{ req.location }}</span>
+              <span class="info-chip">👤 {{ req.requester_name }}</span>
+            </div>
+            <div class="request-actions">
+              <div style="display:flex;align-items:center;gap:0.55rem;">
+                <span class="avatar avatar-{{ req.requester_avatar }}" style="width:30px;height:30px;font-size:0.74rem;">
+                  {{ req.requester_name | initials }}
+                </span>
+                <span style="font-size:0.82rem;color:var(--text-muted);">Community Member</span>
+              </div>
+              <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-primary btn-sm">View in Hub</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty_state("No active requests yet", "Be the first to post a community help request or sign up as a neighbourhood volunteer.", url_for('register'), "Join HelpHub") }}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Login – HelpHub{% endblock %}
+
+{% block content %}
+<div class="glass-card auth-card reveal visible" style="max-width:500px;">
+  <div style="text-align:center;margin-bottom:1.35rem;">
+    <span class="section-kicker">Welcome Back</span>
+    <h2>Sign in to HelpHub</h2>
+    <p style="font-size:0.92rem;margin-bottom:0;">Choose Email, Aadhaar + Password, or Aadhaar + 6-Digit OTP.</p>
+  </div>
+
+  <!-- 3-Way Login Method Switcher -->
+  <div class="auth-tabs" role="tablist" aria-label="Login method">
+    <button type="button" role="tab"
+            class="auth-tab {% if login_method == 'email' %}active{% endif %}"
+            aria-selected="{{ 'true' if login_method == 'email' else 'false' }}"
+            data-login-tab="email">
+      Email
+    </button>
+    <button type="button" role="tab"
+            class="auth-tab {% if login_method == 'aadhaar' %}active{% endif %}"
+            aria-selected="{{ 'true' if login_method == 'aadhaar' else 'false' }}"
+            data-login-tab="aadhaar">
+      Aadhaar
+    </button>
+    <button type="button" role="tab"
+            class="auth-tab {% if login_method == 'otp' %}active{% endif %}"
+            aria-selected="{{ 'true' if login_method == 'otp' else 'false' }}"
+            data-login-tab="otp">
+      Aadhaar OTP
+    </button>
+  </div>
+
+  <!-- Panel 1 & 2: Email or Aadhaar + Password -->
+  <div id="password-login-panel" style="display:{{ 'none' if login_method == 'otp' else 'block' }};">
+    <form method="post" action="{{ url_for('login') }}" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="login_method" id="login-method" value="{{ 'aadhaar' if login_method == 'aadhaar' else 'email' }}">
+      {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+      {% endif %}
+
+      <div class="form-group">
+        <label for="identifier" id="identifier-label" class="form-label">
+          {{ 'Aadhaar Number (12 Digits)' if login_method == 'aadhaar' else 'Email Address' }}
+        </label>
+        <input id="identifier" name="identifier"
+               type="{{ 'text' if login_method == 'aadhaar' else 'email' }}"
+               class="form-control"
+               placeholder="{{ 'e.g. 1111 2222 3333' if login_method == 'aadhaar' else 'you@example.com' }}"
+               value="{{ identifier }}" required
+               autocomplete="{{ 'off' if login_method == 'aadhaar' else 'email' }}">
+        <small id="identifier-hint" style="display:{{ 'block' if login_method == 'aadhaar' else 'none' }};margin-top:0.35rem;color:var(--text-muted);font-size:0.8rem;">
+          Enter your 12-digit Aadhaar number linked to your HelpHub account (spaces optional).
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show or hide password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Sign In</button>
+    </form>
+  </div>
+
+  <!-- Panel 3: Aadhaar + 6-Digit OTP Verification -->
+  <div id="otp-login-panel" data-initial-method="{{ login_method or 'email' }}" style="display:{{ 'block' if login_method == 'otp' else 'none' }};">
+    {% if pending_otp %}
+      <div class="otp-demo-box">
+        <strong style="display:block;color:#38BDF8;margin-bottom:0.2rem;">OTP Ready for Verification</strong>
+        <span>Target Aadhaar: <strong>{{ pending_otp.aadhaar | mask_aadhaar }}</strong></span><br>
+        <span>Demo 6-Digit OTP: <strong style="color:#FFFFFF;letter-spacing:0.15em;">{{ pending_otp.demo_code }}</strong></span>
+      </div>
+
+      <form method="post" action="{{ url_for('login_otp_verify') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="form-group">
+          <label for="otp_code" class="form-label">Enter 6-Digit OTP</label>
+          <input id="otp_code" name="otp_code" type="text" inputmode="numeric" maxlength="6"
+                 pattern="\d{6}" class="form-control otp-code-input" placeholder="••••••" required autocomplete="one-time-code">
+        </div>
+
+        <button type="submit" class="btn btn-success" style="width:100%;">Verify OTP &amp; Sign In</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-top:0.85rem;">
+        <form method="post" action="{{ url_for('login_otp_send') }}" style="margin:0;" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="identifier" value="{{ pending_otp.aadhaar }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Resend OTP</button>
+        </form>
+        <form method="post" action="{{ url_for('login_otp_reset') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Change Aadhaar</button>
+        </form>
+      </div>
+    {% else %}
+      <form method="post" action="{{ url_for('login_otp_send') }}" data-loading>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="form-group">
+          <label for="otp-identifier" class="form-label">Aadhaar Number (12 Digits)</label>
+          <input id="otp-identifier" name="identifier" type="text" inputmode="numeric" maxlength="14"
+                 class="form-control" placeholder="e.g. 1111 2222 3333" value="{{ identifier }}" required>
+          <small style="display:block;margin-top:0.35rem;color:var(--text-muted);font-size:0.8rem;">
+            We'll generate a secure 6-digit OTP valid for 5 minutes.
+          </small>
+        </div>
+
+        <button type="submit" class="btn btn-accent" style="width:100%;margin-top:0.35rem;">Send 6-Digit OTP</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;font-size:0.9rem;">
+    New to HelpHub? <a href="{{ url_for('register') }}" style="color:var(--accent);font-weight:600;">Create an account</a>
+  </p>
+</div>
+{% endblock %}

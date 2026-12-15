@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Contact – HelpHub{% endblock %}
+
+{% block content %}
+<div class="section-header reveal visible">
+  <div>
+    <span class="section-kicker">Reach Out</span>
+    <h1>Contact HelpHub</h1>
+    <p style="margin-bottom:0;">Questions, feedback, or neighbourhood partnership ideas? We would love to hear from you.</p>
+  </div>
+</div>
+
+<div class="grid-2 reveal visible" style="grid-template-columns: 0.9fr 1.1fr;align-items:start;">
+  <div style="display:flex;flex-direction:column;gap:1.15rem;">
+    <div class="glass-card interactive">
+      <div style="display:flex;align-items:center;gap:0.9rem;">
+        <span class="stat-icon cyan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </span>
+        <div>
+          <h3 style="margin-bottom:0.15rem;">Community Email</h3>
+          <p style="margin-bottom:0;font-size:0.9rem;">support@helphub.community</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card interactive">
+      <div style="display:flex;align-items:center;gap:0.9rem;">
+        <span class="stat-icon emerald">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <div>
+          <h3 style="margin-bottom:0.15rem;">Response Time</h3>
+          <p style="margin-bottom:0;font-size:0.9rem;">Typically within 24 hours for general inquiries</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card interactive">
+      <div style="display:flex;align-items:center;gap:0.9rem;">
+        <span class="stat-icon amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <div>
+          <h3 style="margin-bottom:0.15rem;">Safety &amp; Trust</h3>
+          <p style="margin-bottom:0;font-size:0.9rem;">For urgent emergencies, always contact local emergency services first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="glass-card">
+    <h2 style="margin-bottom:1.1rem;">Send a Message</h2>
+    <form method="post" action="{{ url_for('contact') }}" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="name" class="form-label">Your Name</label>
+        <input id="name" name="name" type="text" class="form-control"
+               value="{{ form_data.get('name', current_user.name if current_user else '') }}"
+               placeholder="Enter your full name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input id="email" name="email" type="email" class="form-control"
+               value="{{ form_data.get('email', current_user.email if current_user else '') }}"
+               placeholder="you@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="message" class="form-label">Message</label>
+        <textarea id="message" name="message" class="form-control"
+                  placeholder="How can we help you or your neighbourhood?" required>{{ form_data.get('message', '') }}</textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
