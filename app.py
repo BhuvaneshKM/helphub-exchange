@@ -55,6 +55,12 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     if not app.config.get("SKIP_DB_INIT"):
         try:
             init_db()
+            if os.environ.get("VERCEL") and not (
+                os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or os.environ.get("PGHOST")
+            ):
+                from seed import seed_data
+
+                seed_data()
         except Exception as exc:
             app.logger.warning("Database initialization deferred: %s", exc)
 

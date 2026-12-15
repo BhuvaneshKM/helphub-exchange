@@ -20,17 +20,33 @@ BASE_DIR = Path(__file__).resolve().parent
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
 
+def _postgres_url() -> str:
+    return (
+        os.environ.get("DATABASE_URL", "").strip()
+        or os.environ.get("POSTGRES_URL", "").strip()
+    )
+
+
 def _use_sqlite() -> bool:
     db_mode = os.environ.get("HELPHUB_DB_MODE", "").strip().lower()
-    database_url = os.environ.get("DATABASE_URL", "").strip()
-    return db_mode == "sqlite" or database_url.startswith("sqlite:///")
+    database_url = _postgres_url()
+    if db_mode == "sqlite" or database_url.startswith("sqlite:///"):
+        return True
+    # Graceful ephemeral demo fallback on Vercel when no Postgres env var is attached yet
+    if os.environ.get("VERCEL") and not database_url and not os.environ.get("PGHOST"):
+        return True
+    return False
 
 
 def _sqlite_path() -> str:
-    database_url = os.environ.get("DATABASE_URL", "").strip()
+    database_url = _postgres_url()
     if database_url.startswith("sqlite:///"):
         return database_url.removeprefix("sqlite:///")
-    return os.environ.get("HELPHUB_SQLITE_PATH", str(BASE_DIR / "helphub_demo.db"))
+    if os.environ.get("HELPHUB_SQLITE_PATH"):
+        return os.environ["HELPHUB_SQLITE_PATH"]
+    if os.environ.get("VERCEL"):
+        return "/tmp/helphub_demo.db"
+    return str(BASE_DIR / "helphub_demo.db")
 
 
 class DBConnectionWrapper:
@@ -107,7 +123,7 @@ def get_db_connection() -> DBConnectionWrapper:
         conn.execute("PRAGMA foreign_keys = ON;")
         return DBConnectionWrapper(conn, is_sqlite=True)
 
-    database_url = os.environ.get("DATABASE_URL", "").strip()
+    database_url = _postgres_url()
     if database_url:
         conn = psycopg2.connect(database_url)
     else:
